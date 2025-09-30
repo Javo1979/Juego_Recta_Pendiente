@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Constructor de Rectas</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=Poppins:wght@700&display=swap');
+
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #34495e;
+            --accent-color: #95a5a6;
+            --highlight-color: #f1c40f;
+            --text-color: #ecf0f1;
+            --success-color: #2ecc71;
+            --error-color: #e74c3c;
+        }
+
+        body {
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            font-family: 'Roboto Mono', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .game-container {
+            background-color: var(--secondary-color);
+            border: 2px solid var(--accent-color);
+            border-radius: 12px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 700px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Poppins', sans-serif;
+            color: var(--highlight-color);
+            font-size: 2.8rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 10px var(--highlight-color);
+        }
+        
+        #info-display {
+            display: flex;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #bdc3c7;
+            margin-bottom: 1.5rem;
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--accent-color);
+            background-color: var(--primary-color);
+            border-radius: 4px;
+        }
+        
+        #mision-nombre {
+            color: var(--text-color);
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+            height: 30px;
+        }
+
+        #problema {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-top: 1rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+            color: #ffffff;
+            background-color: #2c3e50;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        
+        .input-group {
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        input[type="text"] {
+            background-color: var(--primary-color);
+            border: 2px solid var(--accent-color);
+            color: var(--text-color);
+            font-family: 'Roboto Mono', monospace;
+            font-size: 1.2rem;
+            text-align: center;
+            border-radius: 4px;
+            width: 100px;
+            padding: 8px;
+            transition: all 0.2s ease-in-out;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--highlight-color);
+            box-shadow: 0 0 8px var(--highlight-color);
+        }
+
+        button {
+            background-color: var(--highlight-color);
+            color: var(--primary-color);
+            border: none;
+            border-radius: 5px;
+            padding: 12px 24px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+            margin: 0.5rem;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            background-color: #f39c12;
+        }
+
+        #siguiente-btn {
+            display: none;
+            background-color: var(--success-color);
+        }
+        #reiniciar-btn { display: none; }
+        
+        #feedback {
+            margin-top: 1.5rem;
+            font-size: 1.1rem;
+            height: 30px;
+            font-weight: bold;
+        }
+
+        .feedback-correct { color: var(--success-color); }
+        .feedback-incorrect { color: var(--error-color); }
+        
+        .progress-bar-container {
+            width: 100%;
+            background-color: var(--primary-color);
+            border-radius: 5px;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--accent-color);
+        }
+
+        #progress-bar {
+            width: 0%;
+            height: 20px;
+            background: linear-gradient(90deg, #f1c40f, #e67e22);
+            border-radius: 5px;
+            transition: width 0.5s ease-in-out;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>Constructor de Rectas</h1>
+
+        <div id="info-display">
+            <span id="score">Calificación: 0 / 10</span>
+        </div>
+        
+        <div class="progress-bar-container">
+            <div id="progress-bar"></div>
+        </div>
+        
+        <h3 id="mision-nombre"></h3>
+        <div id="problema"></div>
+        
+        <div id="input-area"></div>
+        
+        <div class="controls">
+            <button id="verificar-btn">Verificar</button>
+            <button id="siguiente-btn">Siguiente Proyecto</button>
+            <button id="reiniciar-btn">Empezar de Nuevo</button>
+        </div>
+        <div id="feedback"></div>
+    </div>
+
+    <script>
+        const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+        
+        // Función para simplificar fracciones
+        const simplifyFraction = (numerator, denominator) => {
+            const gcd = (a, b) => b ? gcd(b, a % b) : a;
+            const commonDivisor = gcd(numerator, denominator);
+            if (denominator / commonDivisor === 1) return `${numerator / commonDivisor}`;
+            return `${numerator / commonDivisor}/${denominator / commonDivisor}`;
+        };
+
+        const misiones = [
+            {
+                nombre: "Proyecto 1: Cálculo de Pendiente",
+                generator: () => {
+                    const x1 = randInt(-5, 5), y1 = randInt(-5, 5);
+                    let x2, y2;
+                    do {
+                        x2 = randInt(-5, 5);
+                        y2 = randInt(-5, 5);
+                    } while (x1 === x2);
+                    const m = (y2 - y1) / (x2 - x1);
+                    return {
+                        problema: `Calcula la pendiente de la recta que pasa por los puntos A(${x1}, ${y1}) y B(${x2}, ${y2}).`,
+                        inputHTML: `<div class="input-group">m = <input type="text" id="m-respuesta" placeholder="ej: 2 ó -1/3"></div>`,
+                        verificar: () => {
+                            const userAnswer = document.getElementById('m-respuesta').value.trim();
+                            const simplified = simplifyFraction(y2 - y1, x2 - x1);
+                            return userAnswer === m.toString() || userAnswer === simplified;
+                        }
+                    };
+                }
+            },
+            {
+                nombre: "Proyecto 2: Interpretación de Recta",
+                generator: () => {
+                    const type = randInt(1, 3); // 1: Asc, 2: Desc, 3: Horiz
+                    let m, tipoCorrecto;
+                    if (type === 1) { // Ascendente
+                        m = randInt(1, 4); tipoCorrecto = 'ascendente';
+                    } else if (type === 2) { // Descendente
+                        m = randInt(-4, -1); tipoCorrecto = 'descendente';
+                    } else { // Horizontal
+                        m = 0; tipoCorrecto = 'horizontal';
+                    }
+                    return {
+                        problema: `Una recta tiene una pendiente m = ${m}. ¿Cómo es la recta?`,
+                        inputHTML: `<div class="input-group">
+                            <button class="tipo-btn" data-tipo="ascendente">Ascendente</button>
+                            <button class="tipo-btn" data-tipo="descendente">Descendente</button>
+                            <button class="tipo-btn" data-tipo="horizontal">Horizontal</button>
+                        </div>`,
+                        tipoCorrecto: tipoCorrecto
+                    };
+                }
+            },
+            {
+                nombre: "Proyecto 3: Rectas Paralelas",
+                generator: () => {
+                    const x1 = 1, y1 = 2, x2 = 3, y2 = 6; // m1 = (6-2)/(3-1) = 4/2 = 2
+                    const m1 = 2;
+                    const sonParalelas = Math.random() < 0.5;
+                    let x3 = 0, y3 = 1, x4, y4, m2;
+                    if (sonParalelas) {
+                        x4 = 2; y4 = 5; // m2 = (5-1)/(2-0) = 4/2 = 2
+                    } else {
+                        x4 = 2; y4 = 6; // m2 = (6-1)/(2-0) = 5/2
+                    }
+                    return {
+                        problema: `Recta 1 pasa por A(${x1},${y1}) y B(${x2},${y2}). Recta 2 pasa por C(${x3},${y3}) y D(${x4},${y4}). ¿Son paralelas?`,
+                        inputHTML: `<div class="input-group">
+                            <button class="para-btn" data-resp="si">Sí</button>
+                            <button class="para-btn" data-resp="no">No</button>
+                        </div>`,
+                        respuestaCorrecta: sonParalelas ? 'si' : 'no'
+                    };
+                }
+            },
+            {
+                nombre: "Proyecto 4: Coordenada Faltante",
+                generator: () => {
+                    const m = randInt(2, 5);
+                    const x1 = randInt(1, 3), y1 = randInt(1, 5);
+                    const x2 = x1 + randInt(2, 4);
+                    const y2 = y1 + m * (x2 - x1);
+                    return {
+                        problema: `Una recta con pendiente m = ${m} va desde P(${x1}, ${y1}) hasta Q(${x2}, y). ¿Cuál es el valor de y?`,
+                        inputHTML: `<div class="input-group">y = <input type="text" id="y-respuesta" placeholder="?"></div>`,
+                        verificar: () => document.getElementById('y-respuesta').value == y2
+                    };
+                }
+            },
+            {
+                nombre: "Proyecto 5: Carretera de Montaña",
+                generator: () => {
+                    const y1 = randInt(100, 300);
+                    const x2 = randInt(2000, 4000);
+                    const y2 = y1 + randInt(100, 200);
+                    const m = (y2 - y1) / x2;
+                    return {
+                        problema: `Una carretera sube de ${y1}m a ${y2}m de altitud en una distancia horizontal de ${x2}m. ¿Cuál es su pendiente?`,
+                        inputHTML: `<div class="input-group">m = <input type="text" id="m-app-respuesta" placeholder="ej: 0.05"></div>`,
+                        verificar: () => parseFloat(document.getElementById('m-app-respuesta').value) === parseFloat(m.toFixed(3))
+                    };
+                }
+            }
+        ];
+
+        let misionActual = 0;
+        let misionData = {};
+        let puntuacion = 0;
+        
+        const misionNombreDisplay = document.getElementById('mision-nombre');
+        const problemaDiv = document.getElementById('problema');
+        const inputArea = document.getElementById('input-area');
+        const feedbackDiv = document.getElementById('feedback');
+        const verificarBtn = document.getElementById('verificar-btn');
+        const siguienteBtn = document.getElementById('siguiente-btn');
+        const reiniciarBtn = document.getElementById('reiniciar-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const scoreDisplay = document.getElementById('score');
+
+        function updateInfoDisplay() {
+            scoreDisplay.textContent = `Calificación: ${puntuacion} / 10`;
+        }
+
+        function updateProgressBar() {
+            const progress = (misionActual / misiones.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        function cargarMision(index) {
+            const mision = misiones[index];
+            misionData = mision.generator();
+            
+            misionNombreDisplay.textContent = mision.nombre;
+            problemaDiv.textContent = misionData.problema;
+            inputArea.innerHTML = misionData.inputHTML;
+            
+            feedbackDiv.textContent = '';
+            feedbackDiv.className = '';
+            
+            verificarBtn.style.display = 'inline-block';
+            siguienteBtn.style.display = 'none';
+            reiniciarBtn.style.display = 'none';
+
+            if (mision.nombre === "Proyecto 2: Interpretación de Recta") {
+                document.querySelectorAll('.tipo-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        verificarRespuesta(btn.dataset.tipo);
+                    });
+                });
+                verificarBtn.style.display = 'none';
+            }
+             if (mision.nombre === "Proyecto 3: Rectas Paralelas") {
+                document.querySelectorAll('.para-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        verificarRespuesta(btn.dataset.resp);
+                    });
+                });
+                verificarBtn.style.display = 'none';
+            }
+
+
+            updateProgressBar();
+            updateInfoDisplay();
+        }
+        
+        function verificarRespuesta(choice = null) {
+            let esCorrecto = false;
+            const mision = misiones[misionActual];
+
+            if (mision.nombre === "Proyecto 2: Interpretación de Recta") {
+                esCorrecto = choice === misionData.tipoCorrecto;
+            } else if (mision.nombre === "Proyecto 3: Rectas Paralelas") {
+                 esCorrecto = choice === misionData.respuestaCorrecta;
+            } else {
+                esCorrecto = misionData.verificar();
+            }
+
+            if (esCorrecto) {
+                puntuacion += 2;
+                feedbackDiv.textContent = '¡Correcto! Proyecto avanzado.';
+                feedbackDiv.className = 'feedback-correct';
+            } else {
+                feedbackDiv.textContent = 'Incorrecto. Revisa tus cálculos.';
+                feedbackDiv.className = 'feedback-incorrect';
+            }
+            
+            verificarBtn.style.display = 'none';
+            inputArea.querySelectorAll('button, input').forEach(el => el.disabled = true);
+             
+            if (misionActual < misiones.length - 1) {
+                siguienteBtn.style.display = 'inline-block';
+            } else {
+                setTimeout(() => {
+                    misionNombreDisplay.textContent = "¡Todos los proyectos completados!";
+                    problemaDiv.textContent = `Tu calificación final es ${puntuacion} / 10. ¡Eres un maestro constructor de rectas!`;
+                    inputArea.innerHTML = '';
+                    reiniciarBtn.style.display = 'inline-block';
+                    misionActual++;
+                    updateProgressBar();
+                }, 1500);
+            }
+            updateInfoDisplay();
+        }
+        
+        verificarBtn.addEventListener('click', () => verificarRespuesta());
+
+        inputArea.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+                verificarRespuesta();
+            }
+        });
+
+        siguienteBtn.addEventListener('click', () => {
+            misionActual++;
+            if (misionActual < misiones.length) {
+                cargarMision(misionActual);
+            }
+        });
+
+        reiniciarBtn.addEventListener('click', () => {
+            misionActual = 0;
+            puntuacion = 0;
+            cargarMision(misionActual);
+        });
+
+        window.onload = () => {
+            cargarMision(misionActual);
+        };
+    </script>
+</body>
+</html>
